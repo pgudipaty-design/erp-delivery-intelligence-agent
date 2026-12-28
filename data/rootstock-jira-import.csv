@@ -1,0 +1,26 @@
+Summary,Issue Type,Status,Priority,Due Date,Labels,Description
+Discovery and planning,Epic,Done,Medium,2026-11-06,implementation-phase,Rootstock implementation phase: Discovery and planning.
+Solution design,Epic,Done,Medium,2026-11-20,implementation-phase,Rootstock implementation phase: Solution design.
+Build and configuration,Epic,In Progress,Medium,2026-12-30,implementation-phase,Rootstock implementation phase: Build and configuration.
+Testing and readiness,Epic,Backlog,Medium,2027-01-15,implementation-phase,Rootstock implementation phase: Testing and readiness.
+Deployment and stabilization,Epic,Backlog,Medium,2027-01-29,implementation-phase,Rootstock implementation phase: Deployment and stabilization.
+Approve procure-to-pay requirements,Story,Done,Medium,2026-11-20,requirement,Business process requirements reviewed and approved.
+Approve order-to-cash requirements,Story,Done,Medium,2026-11-20,requirement,Business process requirements reviewed and approved.
+Approve financial reporting requirements,Story,Done,Medium,2026-11-20,requirement,Business process requirements reviewed and approved.
+Configure general ledger,Task,Done,Medium,2026-12-18,configuration,Rootstock configuration and validation activity.
+Configure purchasing workflows,Task,Done,Medium,2026-12-18,configuration,Rootstock configuration and validation activity.
+Configure inventory controls,Task,Done,Medium,2026-12-18,configuration,Rootstock configuration and validation activity.
+Load supplier master data,Task,Done,High,2026-12-30,configuration,Rootstock configuration and validation activity.
+Validate integration interfaces,Task,Done,High,2026-12-30,configuration,Rootstock configuration and validation activity.
+Solution design sign-off,Task,Done,High,2026-11-20,milestone,Baseline: 2026-11-20. Forecast: 2026-11-20. Critical path: yes. Synthetic schedule evidence.
+Data migration acceptance,Task,Done,High,2026-12-22,milestone,Baseline: 2026-12-22. Forecast: 2026-12-22. Critical path: yes. Synthetic schedule evidence.
+Integration testing completion,Task,Done,High,2026-12-22,milestone,Baseline: 2026-12-22. Forecast: 2026-12-22. Critical path: yes. Synthetic schedule evidence.
+UAT start,Task,Backlog,High,2027-01-04,milestone,Baseline: 2027-01-04. Forecast: 2027-01-04. Critical path: yes. Synthetic schedule evidence.
+Data reconciliation exceptions,Task,Done,Low,2027-01-05,risk,Identified: 2026-12-20. Monitor and review mitigation at next delivery meeting.
+Integration resource availability,Task,Done,Low,2027-01-05,risk,Identified: 2026-12-20. Monitor and review mitigation at next delivery meeting.
+Training readiness,Task,In Progress,Low,2027-01-05,risk,Identified: 2026-12-20. Monitor and review mitigation at next delivery meeting.
+Cutover dependency review,Task,In Progress,Low,2027-01-05,risk,Identified: 2026-12-20. Monitor and review mitigation at next delivery meeting.
+Supplier import validation error,Bug,Done,Low,2027-01-04,uat-defect,Synthetic testing defect; review during testing.
+Invoice interface mapping mismatch,Bug,Done,Low,2027-01-04,uat-defect,Synthetic testing defect; review during testing.
+Inventory transaction validation,Bug,Done,Low,2027-01-04,uat-defect,Synthetic testing defect; review during testing.
+Report formatting discrepancy,Bug,Done,Low,2027-01-04,uat-defect,Synthetic testing defect; review during testing.

@@ -1,0 +1,248 @@
+{
+  "name": "Simulate Historical data-onetime use only",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "759ef5e5-f507-497a-9dfb-061ed884eb96",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst projects = [\n  {\n    projectKey: \"FUSION\",\n    projectName: \"Project Alpha - Oracle Fusion\",\n    history: [\n      {\n        weekEnding: \"2026-12-13\",\n        completedItems: 8,\n        overdueItems: 2,\n        openBlockers: 1,\n        criticalIssues: 1,\n        health: \"Amber\",\n        healthReasons: \"Open blocker; Schedule risk\"\n      },\n      {\n        weekEnding: \"2026-12-20\",\n        completedItems: 10,\n        overdueItems: 4,\n        openBlockers: 1,\n        criticalIssues: 2,\n        health: \"Red\",\n        healthReasons: \"Overdue blockers; Overdue critical issues\"\n      }\n    ]\n  },\n  {\n    projectKey: \"NETSUITE\",\n    projectName: \"Project Beta - NetSuite\",\n    history: [\n      {\n        weekEnding: \"2026-12-13\",\n        completedItems: 8,\n        overdueItems: 0,\n        openBlockers: 0,\n        criticalIssues: 0,\n        health: \"Green\",\n        healthReasons: \"\"\n      },\n      {\n        weekEnding: \"2026-12-20\",\n        completedItems: 11,\n        overdueItems: 0,\n        openBlockers: 0,\n        criticalIssues: 0,\n        health: \"Amber\",\n        healthReasons: \"Upcoming milestone at risk\"\n      }\n    ]\n  },\n  {\n    projectKey: \"ROOTSTOCK\",\n    projectName: \"Project Gamma - Rootstock\",\n    history: [\n      {\n        weekEnding: \"2026-12-13\",\n        completedItems: 12,\n        overdueItems: 1,\n        openBlockers: 0,\n        criticalIssues: 0,\n        health: \"Amber\",\n        healthReasons: \"Overdue work item\"\n      },\n      {\n        weekEnding: \"2026-12-20\",\n        completedItems: 16,\n        overdueItems: 0,\n        openBlockers: 0,\n        criticalIssues: 0,\n        health: \"Green\",\n        healthReasons: \"\"\n      }\n    ]\n  }\n];\n\nconst rows = [];\nconst totalItems = 25;\nconst capturedAt = new Date().toISOString();\n\nfor (const project of projects) {\n  for (const week of project.history) {\n    rows.push({\n      json: {\n        SnapshotKey: `${project.projectKey}_${week.weekEnding}`,\n        weekEnding: week.weekEnding,\n        capturedAt: capturedAt,\n        projectKey: project.projectKey,\n        projectName: project.projectName,\n        health: week.health,\n        totalItems: totalItems,\n        completedItems: week.completedItems,\n        openItems: totalItems - week.completedItems,\n        completionPercentage: Math.round(\n          (week.completedItems / totalItems) * 100\n        ),\n        overdueItems: week.overdueItems,\n        openBlockers: week.openBlockers,\n        criticalIssues: week.criticalIssues,\n        healthReasons: week.healthReasons,\n        dataSource: \"Simulated\"\n      }\n    });\n  }\n}\n\nreturn rows;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "7f96b7ad-ef5b-43ee-8732-c4a99129eaef",
+      "name": "Generate Historical Snapshots"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "RESELECT_SNAPSHOT_TABLE",
+          "mode": "list",
+          "cachedResultName": "project_weekly_snapshots"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "SnapshotKey",
+              "keyValue": "={{ $json.SnapshotKey }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "SnapshotKey",
+              "displayName": "SnapshotKey",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "weekEnding",
+              "displayName": "weekEnding",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "capturedAt",
+              "displayName": "capturedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "projectKey",
+              "displayName": "projectKey",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "projectName",
+              "displayName": "projectName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "health",
+              "displayName": "health",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "totalItems",
+              "displayName": "totalItems",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "completedItems",
+              "displayName": "completedItems",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "openItems",
+              "displayName": "openItems",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "completionPercentage",
+              "displayName": "completionPercentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "overdueItems",
+              "displayName": "overdueItems",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "openBlockers",
+              "displayName": "openBlockers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "criticalIssues",
+              "displayName": "criticalIssues",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "healthReasons",
+              "displayName": "healthReasons",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "dataSource",
+              "displayName": "dataSource",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "4ae9166f-18c0-40b0-985b-03be4657deb9",
+      "name": "Save Historical Snapshots"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Generate Historical Snapshots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Historical Snapshots": {
+      "main": [
+        [
+          {
+            "node": "Save Historical Snapshots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

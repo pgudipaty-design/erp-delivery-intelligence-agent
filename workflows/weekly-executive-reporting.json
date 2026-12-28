@@ -1,0 +1,358 @@
+{
+  "name": "Week3 - ERP Weekly Executive Reporting",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        0
+      ],
+      "id": "ca81279b-1795-478a-bfb3-82465cc1ff64",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtHour": 17
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -16,
+        192
+      ],
+      "id": "5993ba80-57b3-4257-8a86-79a96c13dfac",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "RESELECT_INTELLIGENCE_WORKFLOW",
+          "mode": "list",
+          "cachedResultName": "Week3 - ERP Project Intelligence Tool"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        208,
+        96
+      ],
+      "id": "88cd4870-dc9a-4a12-acf4-dc204b9a7962",
+      "name": "Retrieve ERP Portfolio Intelligence"
+    },
+    {
+      "parameters": {
+        "promptType": "=define",
+        "text": "=\n{{ `You are a senior ERP Delivery Intelligence Analyst reporting to the Chief Delivery Officer.\n\nGenerate a professional weekly executive portfolio report using only the ERP project intelligence data provided below.\n\nInclude the following sections:\n\n1. Executive Summary\n2. Portfolio Health and Key Performance Indicators\n3. Individual Project Status\n4. Week-over-Week Performance and Trends\n5. Critical Risks, Blockers and Overdue Milestones\n6. Recommended Management Actions\n7. Projects Requiring Executive Escalation\n8. Data Sources and Limitations\n\nInclude relevant Jira issue references, baseline dates, forecast dates and schedule slippage wherever available.\n\nClearly distinguish factual observations, system-calculated metrics and management recommendations.\n\nPrioritize projects requiring immediate executive intervention.\n\nExplicitly identify simulated historical data. Do not invent dates, issue details, dependencies, financial information or project metrics.\n\nKeep the report concise, professional and actionable.\n\nERP PROJECT INTELLIGENCE DATA:\n\n${JSON.stringify($json, null, 2)}\n` }}\n",
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        432,
+        96
+      ],
+      "id": "be9c9b25-e8cb-4273-9df3-8c02c61ff775",
+      "name": "Generate Weekly Executive Report"
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        512,
+        336
+      ],
+      "id": "15f1b9d5-0125-4e16-b44a-ab8c2078461c",
+      "name": "OpenRouter Chat Model"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "071f4551-9a23-406b-8cfe-7f0898927f4a",
+              "leftValue": "=\n\n{{ Number($('Retrieve ERP Portfolio Intelligence').first().json.currentPortfolio.redProjects) }}\n\n",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        784,
+        96
+      ],
+      "id": "3f73d5b3-6e8c-4bb9-99f9-f9c99966d0ad",
+      "name": "Check Executive Escalation Required"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "approver@example.invalid",
+        "subject": "=\n{{ 'Executive Approval Required - ERP Portfolio Report - ' + $('Retrieve ERP Portfolio Intelligence').first().json.reportingDate }}\n",
+        "message": "=\n{{ \n'Dear Chief Delivery Officer,\\n\\n' +\n'The ERP Delivery Intelligence system has identified ' +\n$('Retrieve ERP Portfolio Intelligence').first().json.currentPortfolio.redProjects +\n' projects classified as Red that require executive attention.\\n\\n' +\n'Please review the following AI-generated weekly executive report and approve or reject its escalation.\\n\\n' +\n$('Generate Weekly Executive Report').first().json.text +\n'\\n\\nRegards,\\nERP Delivery Intelligence System'\n}}\n",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "disapproveLabel": "Disapprove"
+          }
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "resumeAmount": 24
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1040,
+        80
+      ],
+      "id": "6e525eb6-60e4-4398-8272-6618ed80900f",
+      "name": "Request Executive Approval"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "09e43da0-3205-4902-bd0c-2dda109a28e1",
+              "leftValue": "={{$json.data.approved}}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1456,
+        96
+      ],
+      "id": "169d0ff8-8bb4-4371-84cb-cae6af5dfff1",
+      "name": "Check Executive Approval Status"
+    },
+    {
+      "parameters": {
+        "sendTo": "test-recipient@example.invalid",
+        "subject": "= {{ 'APPROVED - Executive Escalation - ERP Portfolio - ' + $('Retrieve ERP Portfolio Intelligence').first().json.reportingDate }}",
+        "emailType": "text",
+        "message": "=\n{{ \n'Dear Executive Leadership Team,\\n\\n' +\n'The Chief Delivery Officer has approved the escalation of delivery risks identified in the weekly ERP portfolio review.\\n\\n' +\n'Approval Status: APPROVED\\n' +\n'Approved At: ' + $json.data.respondedAt + '\\n' +\n'Red Projects: ' + $('Retrieve ERP Portfolio Intelligence').first().json.currentPortfolio.redProjects + '\\n\\n' +\n'Please review the following executive report and initiate the recommended recovery actions.\\n\\n' +\n$('Generate Weekly Executive Report').first().json.text +\n'\\n\\nRegards,\\nERP Delivery Intelligence System'\n}}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1680,
+        0
+      ],
+      "id": "0cb5682c-caff-4b84-8ebb-6b1502dc907c",
+      "name": "Send Executive Escalation"
+    },
+    {
+      "parameters": {
+        "sendTo": "test-recipient@example.invalid",
+        "subject": "= {{ 'ESCALATION NOT APPROVED - ERP Portfolio - ' + $('Retrieve ERP Portfolio Intelligence').first().json.reportingDate }}",
+        "emailType": "text",
+        "message": "= {{ 'Dear Chief Delivery Officer,\\n\\n' + 'The executive escalation request for the ERP portfolio has not received approval.\\n\\n' + 'Reporting Date: ' + $('Retrieve ERP Portfolio Intelligence').first().json.reportingDate + '\\n' + 'Approval Status: ' + ($json.data?.approved === false   ? 'DISAPPROVED'   : 'NO APPROVAL RECEIVED') + '\\n' + 'Response Timestamp: ' + ($json.data?.respondedAt || 'Not available') + '\\n' + 'Red Projects: ' + $('Retrieve ERP Portfolio Intelligence').first().json.currentPortfolio.redProjects + '\\n\\n' + 'The executive escalation report has not been distributed.\\n\\n' + 'Please review the outstanding delivery risks and determine the appropriate next steps.\\n\\n' + 'Regards,\\nERP Delivery Intelligence System' }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1680,
+        192
+      ],
+      "id": "47843fe3-1396-4aa2-a6f0-7777cdbff2a2",
+      "name": "Send Escalation Not Approved"
+    },
+    {
+      "parameters": {
+        "sendTo": "test-recipient@example.invalid",
+        "subject": "={{ 'Weekly ERP Portfolio Report - ' + $('Retrieve ERP Portfolio Intelligence').first().json.reportingDate }}",
+        "emailType": "text",
+        "message": "={{ 'Dear Chief Delivery Officer,\\n\\n' + 'Please find below the weekly ERP portfolio report. No executive escalation is required based on the current portfolio health assessment.\\n\\n' + $('Generate Weekly Executive Report').first().json.text + '\\n\\nRegards,\\nERP Delivery Intelligence System' }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        944,
+        336
+      ],
+      "id": "a1dce54f-856e-4fa6-8aad-693af6cce151",
+      "name": "Send Routine Weekly Report"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Retrieve ERP Portfolio Intelligence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Retrieve ERP Portfolio Intelligence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve ERP Portfolio Intelligence": {
+      "main": [
+        [
+          {
+            "node": "Generate Weekly Executive Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Weekly Executive Report",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Weekly Executive Report": {
+      "main": [
+        [
+          {
+            "node": "Check Executive Escalation Required",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Executive Escalation Required": {
+      "main": [
+        [
+          {
+            "node": "Request Executive Approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Routine Weekly Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Executive Approval": {
+      "main": [
+        [
+          {
+            "node": "Check Executive Approval Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Executive Approval Status": {
+      "main": [
+        [
+          {
+            "node": "Send Executive Escalation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Escalation Not Approved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
