@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+*credentials*.json
+*secrets*.json
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+__pycache__/
+node_modules/
