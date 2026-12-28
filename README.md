@@ -94,7 +94,7 @@ Manual tests verified portfolio metrics, three-week trend comparisons, issue-lev
 - No-Red routine reporting, timeout, Jira outage, concurrent upsert, and unattended scheduled execution have not all been validated end-to-end.
 - The sanitized copies are statically checked for JSON validity and preservation of workflow connections/logic. They require instance configuration and a fresh n8n test; they have not been re-imported and executed here.
 
-## AI-assisted development
+## Development
 
 ChatGPT helped scope the application, develop synthetic data, generate and refine the Code-node JavaScript, engineer the agent prompts, and diagnose approval routing. Workflow orchestration was configured and tested in n8n. The graph, code and prompt configuration are included as exported JSON.
 
